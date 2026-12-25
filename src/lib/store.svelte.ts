@@ -30,7 +30,7 @@ async function loadPhotos() {
 
 function usedPhotoIds() {
   const cards: Card[] = [...data.decks, ...data.games].flatMap((owner) => owner.cards)
-  return new Set(cards.flatMap((card) => card.photo ?? []))
+  return new Set([...data.decks, ...cards].flatMap((item) => item.photo ?? []))
 }
 
 export function save() {
@@ -93,5 +93,15 @@ export function removeClick(card: GameCard, clickId: string) {
 
 export function toggleFavorite(card: GameCard) {
   card.favorite = !card.favorite
+  save()
+}
+
+export async function setDeckPhoto(deck: Deck, url: string) {
+  deck.photo = await addPhoto(url)
+  save()
+}
+
+export function clearDeckPhoto(deck: Deck) {
+  delete deck.photo
   save()
 }

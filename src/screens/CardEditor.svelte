@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { compress } from '../lib/image'
+  import PhotoPicker from '../lib/PhotoPicker.svelte'
   import Sheet from '../lib/Sheet.svelte'
   import { addPhoto, newId, photos, save } from '../lib/store.svelte'
   import type { Card, Deck } from '../lib/types'
@@ -10,26 +10,10 @@
   let text = $state(initial().text)
   let kept = $state(initial().photo)
   let picked = $state('')
-  let problem = $state('')
   let busy = $state(false)
   let added = $state(0)
 
   const preview = $derived(picked || (kept ? photos[kept] : ''))
-
-  async function pick(event: Event) {
-    const input = event.currentTarget as HTMLInputElement
-    const file = input.files?.[0]
-    input.value = ''
-    if (!file) return
-    busy = true
-    problem = ''
-    try {
-      picked = await compress(file)
-    } catch {
-      problem = 'Cette image ne peut pas être lue. Essayez-en une autre.'
-    }
-    busy = false
-  }
 
   function clearPhoto() {
     picked = ''
@@ -70,14 +54,11 @@
       <button type="button" class="ghost" onclick={clearPhoto}>Retirer la photo</button>
     {/if}
 
-    <label class="picker">
-      {preview ? 'Changer la photo' : 'Ajouter une photo'}
-      <input type="file" accept="image/*" onchange={pick} />
-    </label>
-
-    {#if problem}
-      <p class="error">{problem}</p>
-    {/if}
+    <PhotoPicker
+      label={preview ? 'Changer la photo' : 'Ajouter une photo'}
+      bind:busy
+      onpick={(url) => (picked = url)}
+    />
 
     <button class="primary" type="submit" disabled={!text.trim() || busy}>
       {card ? 'Enregistrer' : 'Ajouter la carte'}
@@ -94,22 +75,6 @@
     max-height: 30dvh;
     border-radius: 12px;
     object-fit: contain;
-  }
-
-  .picker {
-    display: grid;
-    place-items: center;
-    min-height: 44px;
-    border: 1px dashed var(--line);
-    border-radius: 12px;
-    cursor: pointer;
-  }
-
-  .picker input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
   }
 
   p {

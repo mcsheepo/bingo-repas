@@ -7,6 +7,7 @@ export type Card = {
 export type Deck = {
   id: string
   name: string
+  photo?: string
   cards: Card[]
 }
 

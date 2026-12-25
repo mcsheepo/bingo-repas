@@ -1,7 +1,17 @@
 <script lang="ts">
   import { confirmThen } from '../lib/confirm.svelte'
+  import PhotoPicker from '../lib/PhotoPicker.svelte'
+  import { askDeleteDeck } from '../lib/removal'
   import { go, redirect } from '../lib/router.svelte'
-  import { activeGame, deleteDeck, findDeck, photos, save, startGame } from '../lib/store.svelte'
+  import {
+    activeGame,
+    clearDeckPhoto,
+    findDeck,
+    photos,
+    save,
+    setDeckPhoto,
+    startGame,
+  } from '../lib/store.svelte'
   import type { Card } from '../lib/types'
   import CardEditor from './CardEditor.svelte'
 
@@ -36,15 +46,6 @@
     })
   }
 
-  function removeDeck() {
-    confirmThen({
-      title: 'Supprimer ce deck ?',
-      detail: 'Ses cartes seront perdues. Les parties déjà jouées restent dans l’historique.',
-      action: 'Supprimer le deck',
-      accept: () => deleteDeck(id),
-    })
-  }
-
   function play() {
     if (deck) go('play/' + (running ?? startGame(deck)).id)
   }
@@ -53,6 +54,19 @@
 {#if deck}
   <button class="ghost back" onclick={() => go('')}>‹ Accueil</button>
   <input class="title" type="text" value={deck.name} maxlength="40" onchange={rename} aria-label="Nom du deck" />
+
+  <div class="stack">
+    {#if deck.photo}
+      <img class="cover" src={photos[deck.photo]} alt="" />
+    {/if}
+    <PhotoPicker
+      label={deck.photo ? 'Changer l’image du deck' : 'Ajouter une image au deck'}
+      onpick={(url) => deck && setDeckPhoto(deck, url)}
+    />
+    {#if deck.photo}
+      <button class="ghost" onclick={() => deck && clearDeckPhoto(deck)}>Retirer l’image</button>
+    {/if}
+  </div>
 
   {#if running}
     <p class="muted">Une partie est en cours : vos changements compteront à la prochaine.</p>
@@ -74,7 +88,7 @@
 
   <div class="stack section">
     <button onclick={() => (editing = {})}>+ Ajouter une carte</button>
-    <button class="ghost" onclick={removeDeck}>Supprimer le deck</button>
+    <button class="ghost" onclick={() => deck && askDeleteDeck(deck)}>Supprimer le deck</button>
   </div>
 
   <div class="dock">
@@ -105,6 +119,13 @@
   input.title:focus {
     border-color: var(--line);
     padding-left: 12px;
+  }
+
+  .cover {
+    width: 100%;
+    height: 140px;
+    border-radius: 16px;
+    object-fit: cover;
   }
 
   .text {

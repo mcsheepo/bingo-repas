@@ -12,7 +12,12 @@
   load()
 
   function accept() {
-    pending.question?.accept()
+    const question = pending.question
+    pending.question = undefined
+    question?.accept()
+  }
+
+  function cancel() {
     pending.question = undefined
   }
 </script>
@@ -40,8 +45,13 @@
 </main>
 
 {#if pending.question}
-  <Sheet title={pending.question.title} onclose={() => (pending.question = undefined)}>
+  <Sheet title={pending.question.title} onclose={cancel}>
     <p class="muted">{pending.question.detail}</p>
-    <button class="primary wide" onclick={accept}>{pending.question.action}</button>
+    <div class="stack">
+      {#if pending.question.final}
+        <button class="wide" onclick={cancel}>Annuler</button>
+      {/if}
+      <button class="primary wide" onclick={accept}>{pending.question.action}</button>
+    </div>
   </Sheet>
 {/if}

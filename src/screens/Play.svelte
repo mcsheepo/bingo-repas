@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { confirmThen } from '../lib/confirm.svelte'
+  import { confirmThen, confirmTwice } from '../lib/confirm.svelte'
   import { go, redirect } from '../lib/router.svelte'
   import { summary } from '../lib/stats'
   import {
@@ -76,10 +76,10 @@
   }
 
   function abandon() {
-    confirmThen({
+    confirmTwice({
       title: 'Abandonner la partie ?',
       detail: 'Les clics, les précisions et les favoris de cette partie seront effacés.',
-      action: 'Abandonner',
+      action: 'Abandonner définitivement',
       accept: () => deleteGame(id),
     })
   }

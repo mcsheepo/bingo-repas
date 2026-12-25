@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { confirmThen } from '../lib/confirm.svelte'
+  import { askDeleteGame } from '../lib/removal'
   import { go, redirect } from '../lib/router.svelte'
   import { day, ranking, summary } from '../lib/stats'
-  import { deleteGame, findGame } from '../lib/store.svelte'
+  import { findGame } from '../lib/store.svelte'
   import Highlight from './Highlight.svelte'
   import Ranking from './Ranking.svelte'
 
@@ -19,15 +19,6 @@
   $effect(() => {
     if (!game?.endedAt) redirect('')
   })
-
-  function remove() {
-    confirmThen({
-      title: 'Supprimer cette partie ?',
-      detail: 'Ses résultats, ses précisions et ses favoris seront perdus.',
-      action: 'Supprimer',
-      accept: () => deleteGame(id),
-    })
-  }
 </script>
 
 {#if game && stats}
@@ -47,7 +38,7 @@
         <Highlight entry={podium[step - 1]} />
       {:else}
         <Ranking entries={ranked} />
-        <button class="ghost wide section" onclick={remove}>Supprimer cette partie</button>
+        <button class="ghost wide section" onclick={() => game && askDeleteGame(game)}>Supprimer cette partie</button>
       {/if}
     </div>
   {/key}
