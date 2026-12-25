@@ -1,14 +1,14 @@
 <script lang="ts">
+  import Favorite from '../lib/Favorite.svelte'
   import Sheet from '../lib/Sheet.svelte'
   import { time } from '../lib/stats'
-  import { save } from '../lib/store.svelte'
+  import { removeClick, save } from '../lib/store.svelte'
   import type { GameCard } from '../lib/types'
 
   let { card, focus, onclose }: { card: GameCard; focus?: string; onclose: () => void } = $props()
 
   function remove(id: string) {
-    card.clicks = card.clicks.filter((click) => click.id !== id)
-    save()
+    removeClick(card, id)
     if (!card.clicks.length) onclose()
   }
 
@@ -36,6 +36,7 @@
         <button type="button" class="ghost" onclick={() => remove(click.id)} aria-label="Retirer ce clic">✕</button>
       </div>
     {/each}
+    <Favorite {card} />
     <button class="primary" type="submit">OK</button>
   </form>
 </Sheet>

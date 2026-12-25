@@ -2,7 +2,15 @@
   import { confirmThen } from '../lib/confirm.svelte'
   import { go, redirect } from '../lib/router.svelte'
   import { summary } from '../lib/stats'
-  import { deleteGame, findGame, newId, photos, save } from '../lib/store.svelte'
+  import {
+    deleteGame,
+    findGame,
+    newId,
+    photos,
+    removeClick,
+    save,
+    toggleFavorite,
+  } from '../lib/store.svelte'
   import type { Click, GameCard } from '../lib/types'
   import ClickSheet from './ClickSheet.svelte'
 
@@ -27,17 +35,25 @@
     card.clicks.push({ id: newId(), at: Date.now(), comment: '' })
     last = { card, click: card.clicks[card.clicks.length - 1] }
     navigator.vibrate?.(15)
+    keepToast()
+    save()
+  }
+
+  function keepToast() {
     clearTimeout(timer)
     timer = setTimeout(() => (last = undefined), TOAST_MS)
-    save()
+  }
+
+  function star() {
+    if (!last) return
+    toggleFavorite(last.card)
+    keepToast()
   }
 
   function undo() {
     if (!last) return
-    const { card, click } = last
-    card.clicks = card.clicks.filter((other) => other.id !== click.id)
+    removeClick(last.card, last.click.id)
     last = undefined
-    save()
   }
 
   function detail() {
@@ -62,7 +78,7 @@
   function abandon() {
     confirmThen({
       title: 'Abandonner la partie ?',
-      detail: 'Les clics et les précisions de cette partie seront effacés.',
+      detail: 'Les clics, les précisions et les favoris de cette partie seront effacés.',
       action: 'Abandonner',
       accept: () => deleteGame(id),
     })
@@ -90,6 +106,9 @@
             ×{card.clicks.length}
           </button>
         {/if}
+        {#if card.favorite}
+          <span class="star" aria-label="Favori">★</span>
+        {/if}
       </li>
     {/each}
   </ul>
@@ -98,10 +117,15 @@
 
   <div class="dock stack">
     {#if last}
-      <div class="box row toast" role="status">
-        <span class="grow label">+1 · {last.card.text}</span>
-        <button class="ghost" onclick={undo}>Annuler</button>
-        <button onclick={detail}>Préciser</button>
+      <div class="box stack toast" role="status">
+        <span class="label">+1 · {last.card.text}</span>
+        <div class="row">
+          <button class="ghost" onclick={undo}>Annuler</button>
+          <button class="grow" onclick={star} aria-pressed={!!last.card.favorite}>
+            {last.card.favorite ? '★' : '☆'} Favori
+          </button>
+          <button class="grow" onclick={detail}>Préciser</button>
+        </div>
       </div>
     {/if}
     <button class="primary wide" onclick={finish}>Terminer le bingo</button>
@@ -205,6 +229,16 @@
     background: var(--accent);
     color: #fff;
     font-weight: 700;
+  }
+
+  .star {
+    position: absolute;
+    top: 4px;
+    left: 8px;
+    color: #f0a81c;
+    font-size: 1.3rem;
+    text-shadow: 0 0 3px rgb(20 12 8 / 0.6);
+    pointer-events: none;
   }
 
   .toast {

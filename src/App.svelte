@@ -4,6 +4,7 @@
   import Sheet from './lib/Sheet.svelte'
   import { load, status } from './lib/store.svelte'
   import Deck from './screens/Deck.svelte'
+  import Favorites from './screens/Favorites.svelte'
   import Home from './screens/Home.svelte'
   import Play from './screens/Play.svelte'
   import Results from './screens/Results.svelte'
@@ -29,6 +30,8 @@
         <Play id={route.id} />
       {:else if route.name === 'results'}
         <Results id={route.id} />
+      {:else if route.name === 'favorites'}
+        <Favorites />
       {:else}
         <Home />
       {/if}

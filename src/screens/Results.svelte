@@ -11,7 +11,7 @@
   const game = $derived(findGame(id))
   const stats = $derived(game && summary(game))
   const ranked = $derived(game ? ranking(game.cards) : [])
-  const podium = $derived(ranked.filter((card) => card.clicks.length).slice(0, 3).reverse())
+  const podium = $derived(ranked.filter(({ card }) => card.clicks.length).slice(0, 3).reverse())
   let step = $state(0)
 
   const lastStep = $derived(podium.length + 1)
@@ -23,7 +23,7 @@
   function remove() {
     confirmThen({
       title: 'Supprimer cette partie ?',
-      detail: 'Ses résultats et ses précisions seront perdus.',
+      detail: 'Ses résultats, ses précisions et ses favoris seront perdus.',
       action: 'Supprimer',
       accept: () => deleteGame(id),
     })
@@ -44,9 +44,9 @@
           <p class="muted">{stats.clicks} clic{stats.clicks > 1 ? 's' : ''} au total</p>
         </section>
       {:else if step < lastStep}
-        <Highlight card={podium[step - 1]} />
+        <Highlight entry={podium[step - 1]} />
       {:else}
-        <Ranking cards={ranked} />
+        <Ranking entries={ranked} />
         <button class="ghost wide section" onclick={remove}>Supprimer cette partie</button>
       {/if}
     </div>

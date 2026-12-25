@@ -18,6 +18,8 @@ export type Click = {
 
 export type GameCard = Card & {
   clicks: Click[]
+  favorite?: boolean
+  note?: string
 }
 
 export type Game = {

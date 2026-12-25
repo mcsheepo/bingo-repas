@@ -1,6 +1,6 @@
 import type { Game, GameCard } from './types'
 
-export type Ranked = GameCard & { rank: number }
+export type Ranked = { card: GameCard; rank: number }
 
 export function summary(game: Game) {
   const total = game.cards.length
@@ -13,7 +13,7 @@ export function summary(game: Game) {
 export function ranking(cards: GameCard[]): Ranked[] {
   const sorted = [...cards].sort((a, b) => b.clicks.length - a.clicks.length)
   return sorted.map((card) => ({
-    ...card,
+    card,
     rank: 1 + sorted.filter((other) => other.clicks.length > card.clicks.length).length,
   }))
 }

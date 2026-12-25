@@ -2,6 +2,7 @@
   import { go } from '../lib/router.svelte'
   import { day, summary } from '../lib/stats'
   import { createDeck, data } from '../lib/store.svelte'
+  import Tabs from '../lib/Tabs.svelte'
 
   let name = $state('')
 
@@ -62,6 +63,8 @@
     {/each}
   </section>
 {/if}
+
+<Tabs current="" />
 
 <style>
   .entry {

@@ -1,14 +1,17 @@
 <script lang="ts">
+  import Favorite from '../lib/Favorite.svelte'
   import { time, type Ranked } from '../lib/stats'
   import { photos } from '../lib/store.svelte'
 
-  let { card }: { card: Ranked } = $props()
+  let { entry }: { entry: Ranked } = $props()
+
+  const card = $derived(entry.card)
 
   const notes = $derived(card.clicks.filter((click) => click.comment.trim()))
 </script>
 
 <article class="box highlight">
-  <p class="rank">N° {card.rank}</p>
+  <p class="rank">N° {entry.rank}</p>
   {#if card.photo}
     <img src={photos[card.photo]} alt="" />
   {/if}
@@ -19,6 +22,7 @@
       <li><small class="muted">{time(click.at)}</small> {click.comment}</li>
     {/each}
   </ul>
+  <Favorite {card} />
 </article>
 
 <style>
@@ -48,5 +52,9 @@
 
   li {
     text-align: left;
+  }
+
+  ul {
+    margin-bottom: 12px;
   }
 </style>

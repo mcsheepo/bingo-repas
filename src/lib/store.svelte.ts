@@ -1,5 +1,5 @@
 import * as db from './db'
-import type { Card, Data, Deck, Game } from './types'
+import type { Card, Data, Deck, Game, GameCard } from './types'
 
 export const data = $state<Data>({ decks: [], games: [] })
 export const photos = $state<Record<string, string>>({})
@@ -82,5 +82,16 @@ export function startGame(deck: Deck) {
 
 export function deleteGame(id: string) {
   data.games = data.games.filter((game) => game.id !== id)
+  save()
+}
+
+export function removeClick(card: GameCard, clickId: string) {
+  card.clicks = card.clicks.filter((click) => click.id !== clickId)
+  if (!card.clicks.length) card.favorite = false
+  save()
+}
+
+export function toggleFavorite(card: GameCard) {
+  card.favorite = !card.favorite
   save()
 }
