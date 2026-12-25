@@ -8,4 +8,4 @@ npm run dev
 npm run build
 ```
 
-PWA sans serveur : les decks, photos et parties restent dans le stockage du navigateur (IndexedDB).
+PWA sans serveur : les decks, photos, parties et favoris restent dans le stockage du navigateur (IndexedDB).
